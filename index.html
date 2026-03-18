@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanDrop Store — Oficina Clarity</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!--
+  ═══════════════════════════════════════════════════════════════
+  🧪 PÁGINA DE EXERCÍCIO — MICROSOFT CLARITY
+  Oficina de Growth Hacking · Análise de Comportamento
+
+  INSTRUÇÕES PARA O PROFESSOR
+  ───────────────────────────
+  1. Substitua 'SEU_PROJECT_ID_AQUI' pelo ID do seu projeto Clarity
+  2. Distribua esta página para os alunos hospedarem (GitHub Pages,
+     Netlify Drop, ou Live Server do VSCode)
+  3. Cada aluno navega pela página por 2-3 min: clica em tudo,
+     tenta comprar, usa o filtro, etc.
+  4. Juntos, analisem o dashboard Clarity e identifiquem os bugs
+
+  BUGS ESCONDIDOS (não mostrar antes da análise!)
+  ───────────────────────────────────────────────
+  [A] RAGE CLICK — botão "Adicionar ao carrinho" dos produtos em
+      destaque não funciona (dispara alerta falso, não adiciona)
+  [B] DEAD CLICK — tag "NOVO" nos cards é clicável visualmente
+      (cursor pointer, cor diferente) mas não faz nada
+  [C] EXCESSIVE SCROLL — seção "Depoimentos" está escondida atrás
+      de um overflow:hidden muito curto; usuários scrollam muito
+      tentando encontrar mais conteúdo
+  [D] FORM ABANDON — campo "Cupom de desconto" no checkout abre
+      um input, mas ao submeter some sem feedback, causando
+      abandono de formulário
+  [E] HEATMAP — o botão "Ver detalhes" dos cards pequenos tem
+      área de clique minúscula (8px altura), difícil de acertar
+  [F] SESSION — o modal de newsletter aparece em 3s e cobre o
+      conteúdo principal, forçando scroll para fechar
+  ═══════════════════════════════════════════════════════════════
+  -->
+
+  <!-- Microsoft Clarity — substitua o ID -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "vxf6eahod0");
+</script>
+
+  <style>
+    :root {
+      --cream:   #F7F3EE;
+      --sand:    #E8DDD0;
+      --clay:    #C4A882;
+      --bark:    #7A5C3E;
+      --charcoal:#2B2520;
+      --rust:    #C0472A;
+      --sage:    #6B7C5E;
+      --white:   #FFFFFF;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--sand);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--charcoal);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--rust); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--charcoal);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    .nav-actions { display: flex; gap: 16px; align-items: center; }
+
+    .nav-cart {
+      background: var(--charcoal);
+      color: var(--white);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .nav-cart:hover { background: var(--bark); }
+
+    .cart-count {
+      background: var(--rust);
+      color: #fff;
+      border-radius: 99px;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--charcoal);
+      color: var(--white);
+      padding: 80px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      min-height: 440px;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--clay);
+    }
+
+    .hero p {
+      color: rgba(255,255,255,0.6);
+      font-size: 16px;
+      max-width: 400px;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--rust);
+      color: var(--white);
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .hero-cta:hover { background: #a83b22; transform: translateY(-1px); }
+
+    .hero-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .hero-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hero-card:first-child {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 16px;
+    }
+
+    .hero-emoji { font-size: 32px; }
+    .hero-card-name { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8); }
+    .hero-card-price { font-size: 14px; font-weight: 700; color: var(--clay); }
+
+    /* ── DESTAQUES ── */
+    .section { padding: 64px 40px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .section-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--bark);
+      text-decoration: none;
+      border-bottom: 1px solid var(--clay);
+      padding-bottom: 1px;
+    }
+
+    /* ── GRID DESTAQUES ── */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .featured-card {
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--sand);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .featured-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(43,37,32,0.1);
+    }
+
+    .featured-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      background: var(--cream);
+      position: relative;
+    }
+
+    /* [B] BUG: tag visual clicável mas sem função → dead click */
+    .tag-novo {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--rust);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer; /* parece clicável */
+      user-select: none;
+    }
+
+    .featured-body { padding: 16px 18px 20px; }
+    .featured-name { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .featured-cat  { font-size: 12px; color: var(--bark); margin-bottom: 12px; }
+    .featured-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .featured-price { font-size: 18px; font-weight: 700; }
+    .featured-price small {
+      font-size: 12px;
+      color: #999;
+      font-weight: 400;
+      text-decoration: line-through;
+      margin-right: 4px;
+    }
+
+    /* [A] BUG: botão não adiciona ao carrinho → rage click */
+    .btn-add {
+      background: var(--charcoal);
+      color: var(--white);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: var(--bark); }
+
+    /* ── FILTROS ── */
+    .filter-bar {
+      background: var(--white);
+      border-top: 1px solid var(--sand);
+      border-bottom: 1px solid var(--sand);
+      padding: 16px 40px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-label { font-size: 13px; color: #888; margin-right: 4px; }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--sand);
+      background: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--charcoal);
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--charcoal);
+      color: var(--white);
+      border-color: var(--charcoal);
+    }
+
+    /* ── GRID CATÁLOGO ── */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .catalog-card {
+      background: var(--white);
+      border-radius: 10px;
+      border: 1px solid var(--sand);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .catalog-card:hover { box-shadow: 0 6px 20px rgba(43,37,32,0.08); }
+
+    .catalog-img {
+      height: 120px;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    .catalog-body { padding: 12px 14px; }
+    .catalog-name { font-size: 13px; font-weight: 500; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .catalog-price { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+    /* [E] BUG: área de clique muito pequena → heatmap mostra miss */
+    .btn-detail {
+      display: block;
+      width: 100%;
+      background: none;
+      border: 1px solid var(--sand);
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 0; /* ← só 2px! área minúscula */
+      color: var(--bark);
+      transition: all 0.15s;
+    }
+    .btn-detail:hover { background: var(--cream); border-color: var(--clay); }
+
+    /* ── BANNER PROMOÇÃO ── */
+    .promo-banner {
+      background: var(--bark);
+      color: var(--white);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .promo-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .promo-text p { color: rgba(255,255,255,0.7); font-size: 14px; }
+
+    /* [D] BUG: formulário de cupom sem feedback → form abandon */
+    .promo-form {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .promo-input {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      width: 200px;
+    }
+    .promo-input::placeholder { color: rgba(255,255,255,0.5); }
+    .promo-input:focus { outline: none; border-color: var(--clay); }
+
+    .promo-btn {
+      background: var(--clay);
+      color: var(--white);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ── DEPOIMENTOS ── */
+    /* [C] BUG: overflow:hidden curto → excessive scroll tentando ver mais */
+    .testimonials-wrap {
+      overflow: hidden;
+      max-height: 140px; /* ← esconde depoimentos → usuários scrollam tentando ver */
+      position: relative;
+    }
+
+    .testimonials-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(transparent, var(--cream));
+      pointer-events: none;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .testimonial {
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+
+    .testimonial-stars { color: #F5A623; font-size: 14px; margin-bottom: 10px; }
+    .testimonial-text { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 14px; }
+    .testimonial-author { font-size: 13px; font-weight: 500; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal);
+      color: rgba(255,255,255,0.5);
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    /* ── MODAL NEWSLETTER ── */
+    /* [F] BUG: aparece em 3s cobrindo conteúdo → session recording mostra frustração */
+    #newsletter-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(43,37,32,0.7);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+    #newsletter-modal.show { display: flex; }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+      position: relative;
+      text-align: center;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #aaa;
+      line-height: 1;
+      /* [F] BUG agravante: botão fechar pequeno e mal posicionado */
+      padding: 0 4px;
+    }
+
+    .modal-emoji { font-size: 36px; margin-bottom: 12px; }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal-sub { font-size: 14px; color: #777; margin-bottom: 24px; }
+
+    .modal-form { display: flex; flex-direction: column; gap: 10px; }
+    .modal-input {
+      padding: 11px 14px;
+      border: 1px solid var(--sand);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+    }
+    .modal-input:focus { outline: none; border-color: var(--bark); }
+
+    .modal-submit {
+      background: var(--charcoal);
+      color: var(--white);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .modal-skip {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 8px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: underline;
+    }
+
+    /* ── GABARITO FLUTUANTE (professor) ── */
+    #gabarito-toggle {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--rust);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 10px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(192,71,42,0.4);
+    }
+
+    #gabarito-panel {
+      display: none;
+      position: fixed;
+      bottom: 72px;
+      right: 24px;
+      background: var(--white);
+      border: 1px solid var(--sand);
+      border-radius: 14px;
+      padding: 20px;
+      width: 320px;
+      z-index: 1000;
+      box-shadow: 0 12px 40px rgba(43,37,32,0.15);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    #gabarito-panel.show { display: block; }
+
+    #gabarito-panel h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--rust);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #gabarito-panel ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    #gabarito-panel li {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .bug-label {
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 1px;
+      display: inline-block;
+      background: var(--charcoal);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .bug-type {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--rust);
+      display: block;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVEGAÇÃO ── -->
+  <nav>
+    <a href="#" class="nav-logo">Urban<span>Drop</span></a>
+    <ul class="nav-links">
+      <li><a href="#destaques">Destaques</a></li>
+      <li><a href="#catalogo">Catálogo</a></li>
+      <li><a href="#depoimentos">Avaliações</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-cart" id="cart-btn">
+        🛒 Carrinho
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div>
+      <p class="hero-tag">Nova coleção · Outono 2025</p>
+      <h1>Vista o que<br/>você <em>realmente</em><br/>é.</h1>
+      <p>Peças únicas para quem não abre mão de estilo e consciência. Frete grátis acima de R$ 299.</p>
+      <a href="#destaques" class="hero-cta">Ver destaques →</a>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <span class="hero-emoji">🧥</span>
+        <div>
+          <div class="hero-card-name">Casaco Oversized</div>
+          <div class="hero-card-price">R$ 389</div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <span class="hero-emoji">👟</span>
+        <div class="hero-card-name" style="text-align:center">Sneaker Low</div>
+        <div class="hero-card-price">R$ 249</div>
+      </div>
+      <div class="hero-card">
+        <span class="hero-emoji">🎒</span>
+        <div class="hero-card-name" style="text-align:center">Bag Urban</div>
+        <div class="hero-card-price">R$ 179</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DESTAQUES ── -->
+  <section class="section" id="destaques">
+    <div class="section-header">
+      <h2 class="section-title">Em destaque</h2>
+      <a href="#" class="section-link">Ver todos</a>
+    </div>
+    <div class="featured-grid">
+
+      <!-- Card 1 -->
+      <div class="featured-card">
+        <div class="featured-img">
+          🧥
+          <span class="tag-novo" onclick="void(0)">NOVO</span>
+        </div>
+        <div class="featured-body">
+          <div class="featured-name">Casaco Oversized Linen</div>
+          <div class="featured-cat">Casacos · Unissex</div>
+          <div class="featured-footer">
+            <div class="featured-price">
+              <small>R$ 499</small> R$ 389
+            </div>
+            <!-- [A] BUG: não adiciona ao carrinho de verdade -->
+            <button class="btn-add" onclick="fakeBug_A(this)">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="featured-card">
+        <div class="featured-img">
+          👟
+          <span class="tag-novo" onclick="void(0)">NOVO</span>
+        </div>
+        <div class="featured-body">
+          <div class="featured-name">Sneaker Low Canvas</div>
+          <div class="featured-cat">Calçados · Masculino</div>
+          <div class="featured-footer">
+            <div class="featured-price">R$ 249</div>
+            <button class="btn-add" onclick="fakeBug_A(this)">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="featured-card">
+        <div class="featured-img">🎒</div>
+        <div class="featured-body">
+          <div class="featured-name">Bag Urban Canvas</div>
+          <div class="featured-cat">Acessórios · Unissex</div>
+          <div class="featured-footer">
+            <div class="featured-price">R$ 179</div>
+            <button class="btn-add" onclick="fakeBug_A(this)">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── FILTROS + CATÁLOGO ── -->
+  <div class="filter-bar" id="catalogo">
+    <span class="filter-label">Filtrar:</span>
+    <button class="filter-btn active" onclick="setFilter(this, 'todos')">Todos</button>
+    <button class="filter-btn" onclick="setFilter(this, 'roupas')">Roupas</button>
+    <button class="filter-btn" onclick="setFilter(this, 'calcados')">Calçados</button>
+    <button class="filter-btn" onclick="setFilter(this, 'acessorios')">Acessórios</button>
+  </div>
+
+  <section class="section" style="padding-top: 32px;">
+    <div class="catalog-grid" id="catalog-grid">
+
+      <div class="catalog-card" data-cat="roupas">
+        <div class="catalog-img">👕</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Camiseta Oversized</div>
+          <div class="catalog-price">R$ 89</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="roupas">
+        <div class="catalog-img">👖</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Calça Cargo Relaxed</div>
+          <div class="catalog-price">R$ 199</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="calcados">
+        <div class="catalog-img">🥿</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Mule Couro Natural</div>
+          <div class="catalog-price">R$ 299</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="acessorios">
+        <div class="catalog-img">🧣</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Lenço Merino</div>
+          <div class="catalog-price">R$ 119</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="roupas">
+        <div class="catalog-img">🧤</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Luvas Touchscreen</div>
+          <div class="catalog-price">R$ 69</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="calcados">
+        <div class="catalog-img">👞</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Oxford Minimalista</div>
+          <div class="catalog-price">R$ 349</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="acessorios">
+        <div class="catalog-img">👜</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Clutch Vegano</div>
+          <div class="catalog-price">R$ 149</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="catalog-card" data-cat="roupas">
+        <div class="catalog-img">🧥</div>
+        <div class="catalog-body">
+          <div class="catalog-name">Blazer Estruturado</div>
+          <div class="catalog-price">R$ 449</div>
+          <button class="btn-detail" onclick="alert('Detalhes do produto')">Ver detalhes</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BANNER CUPOM ── -->
+  <div class="promo-banner">
+    <div class="promo-text">
+      <h2>Ganhe 15% de desconto</h2>
+      <p>Use seu cupom exclusivo e economize na próxima compra.</p>
+    </div>
+    <!-- [D] BUG: submit some sem feedback nenhum -->
+    <form class="promo-form" onsubmit="bugD_formAbandon(event)">
+      <input class="promo-input" type="text" placeholder="Digite seu cupom..." id="cupom-input" />
+      <button class="promo-btn" type="submit">Aplicar</button>
+    </form>
+  </div>
+
+  <!-- ── DEPOIMENTOS ── -->
+  <section class="section" id="depoimentos">
+    <div class="section-header">
+      <h2 class="section-title">O que dizem os clientes</h2>
+    </div>
+    <!-- [C] BUG: conteúdo cortado → excessive scroll -->
+    <div class="testimonials-wrap">
+      <div class="testimonials-grid">
+        <div class="testimonial">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Qualidade incrível! O casaco chegou antes do prazo e o acabamento é perfeito. Já recomendei para todas as minhas amigas."</p>
+          <div class="testimonial-author">Ana Lúcia M. · São Paulo</div>
+        </div>
+        <div class="testimonial">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Os sneakers são os mais confortáveis que já tive. Uso no dia a dia e recebo elogios toda semana."</p>
+          <div class="testimonial-author">Rodrigo P. · Curitiba</div>
+        </div>
+        <div class="testimonial">
+          <div class="testimonial-stars">★★★★☆</div>
+          <p class="testimonial-text">"Entrega rápida e embalagem muito cuidadosa. A bag urban ficou ainda mais bonita ao vivo do que nas fotos."</p>
+          <div class="testimonial-author">Carla F. · Recife</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span class="footer-logo">UrbanDrop</span>
+    <span>© 2025 UrbanDrop Store · Página de exercício — Oficina Clarity</span>
+    <span>Feito com 🧪 para fins didáticos</span>
+  </footer>
+
+  <!-- ── MODAL NEWSLETTER [F] ── -->
+  <div id="newsletter-modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-emoji">✉️</div>
+      <h3 class="modal-title">10% off na primeira compra</h3>
+      <p class="modal-sub">Cadastre seu e-mail e receba o cupom exclusivo agora.</p>
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal();">
+        <input class="modal-input" type="email" placeholder="seu@email.com" />
+        <button class="modal-submit" type="submit">Quero meu desconto</button>
+      </form>
+      <button class="modal-skip" onclick="closeModal()">Não, obrigado</button>
+    </div>
+  </div>
+
+  <!-- ── GABARITO (professor) ── -->
+  <button id="gabarito-toggle" onclick="toggleGabarito()">🔍 Gabarito</button>
+  <div id="gabarito-panel">
+    <h3>🐛 Bugs para encontrar no Clarity</h3>
+    <ul>
+      <li>
+        <span class="bug-label">A</span> Botão "Adicionar ao carrinho"<br/>
+        <span class="bug-type">→ Rage Click (não adiciona nada)</span>
+      </li>
+      <li>
+        <span class="bug-label">B</span> Tag "NOVO" nos cards<br/>
+        <span class="bug-type">→ Dead Click (cursor pointer, sem ação)</span>
+      </li>
+      <li>
+        <span class="bug-label">C</span> Seção de Depoimentos cortada<br/>
+        <span class="bug-type">→ Excessive Scroll (conteúdo escondido)</span>
+      </li>
+      <li>
+        <span class="bug-label">D</span> Formulário de cupom sem feedback<br/>
+        <span class="bug-type">→ Form Abandonment (submit silencioso)</span>
+      </li>
+      <li>
+        <span class="bug-label">E</span> Botão "Ver detalhes" minúsculo<br/>
+        <span class="bug-type">→ Heatmap (área de clique 2px)</span>
+      </li>
+      <li>
+        <span class="bug-label">F</span> Modal newsletter em 3 segundos<br/>
+        <span class="bug-type">→ Session Recording (interrupção forçada)</span>
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    // ── Carrinho (real, funciona normalmente) ──
+    let cartItems = 0;
+
+    function updateCart(n) {
+      cartItems += n;
+      document.getElementById('cart-count').textContent = cartItems;
+    }
+
+    // [A] BUG — botão mostra loading mas não adiciona
+    function fakeBug_A(btn) {
+      const original = btn.textContent;
+      btn.textContent = 'Adicionando...';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.disabled = false;
+        // silenciosamente não faz nada — Clarity vai marcar rage click
+        // quando o usuário clicar várias vezes com raiva
+      }, 1200);
+    }
+
+    // [D] BUG — formulário cupom some sem feedback
+    function bugD_formAbandon(e) {
+      e.preventDefault();
+      const input = document.getElementById('cupom-input');
+      input.value = '';
+      // sem mensagem de sucesso, sem erro — nada acontece
+      // Clarity vai mostrar o abandono do formulário
+    }
+
+    // Filtro de catálogo (funciona normalmente — para contraste)
+    function setFilter(btn, cat) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.catalog-card').forEach(card => {
+        if (cat === 'todos' || card.dataset.cat === cat) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Modal newsletter — [F] aparece em 3s
+    setTimeout(() => {
+      document.getElementById('newsletter-modal').classList.add('show');
+    }, 3000);
+
+    function closeModal() {
+      document.getElementById('newsletter-modal').classList.remove('show');
+    }
+
+    // Gabarito toggle
+    function toggleGabarito() {
+      document.getElementById('gabarito-panel').classList.toggle('show');
+    }
+
+    // Registra eventos de interesse no Clarity (quando integrado)
+    document.addEventListener('click', function(e) {
+      if (typeof clarity === 'function') {
+        if (e.target.classList.contains('tag-novo')) {
+          clarity('event', 'dead_click_tag_novo');
+        }
+        if (e.target.classList.contains('btn-detail')) {
+          clarity('event', 'click_ver_detalhes');
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
